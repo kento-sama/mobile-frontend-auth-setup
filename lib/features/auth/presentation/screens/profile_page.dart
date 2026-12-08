@@ -20,9 +20,7 @@ class ProfilePage extends ConsumerWidget {
         CircleAvatar(
           radius: 36,
           child: Text(
-            user.firstName.isEmpty
-                ? '?'
-                : user.firstName[0].toUpperCase(),
+            user.firstName.isEmpty ? '?' : user.firstName[0].toUpperCase(),
           ),
         ),
         const SizedBox(height: 14),

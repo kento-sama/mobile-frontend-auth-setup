@@ -25,6 +25,7 @@ class _AppShell extends ConsumerWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorSchemeSeed: Colors.indigo,
+        visualDensity: VisualDensity.standard,
         inputDecorationTheme: const InputDecorationTheme(
           border: OutlineInputBorder(),
         ),

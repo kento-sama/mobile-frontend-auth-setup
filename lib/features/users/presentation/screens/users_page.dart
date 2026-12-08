@@ -6,7 +6,6 @@ import 'package:mobile_app/core/errors/api_exception.dart';
 import '../../../access_control/presentation/providers/access_control_providers.dart';
 import '../../domain/entities/managed_user.dart';
 import '../providers/users_providers.dart';
-import '../widgets/user_status_chip.dart';
 
 class UsersPage extends ConsumerWidget {
   const UsersPage({super.key});
@@ -45,19 +44,13 @@ class UsersPage extends ConsumerWidget {
                   '${item.email} · ${item.status}'
                   '${item.roles.isEmpty ? '' : ' · ${item.roles.join(', ')}'}',
                 ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    UserStatusChip(status: item.status),
-                    PopupMenuButton<String>(
-                      onSelected: (action) =>
-                          _perform(context, ref, item, action),
-                      itemBuilder: (_) => [
-                        const PopupMenuItem(
-                          value: 'activate',
-                          child: Text('Activate'),
-                        ),
-                      ],
+                trailing: PopupMenuButton<String>(
+                  tooltip: 'User actions for ${item.fullName}',
+                  onSelected: (action) => _perform(context, ref, item, action),
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(
+                      value: 'activate',
+                      child: Text('Activate'),
                     ),
                     const PopupMenuItem(
                       value: 'suspend',

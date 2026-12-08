@@ -23,12 +23,11 @@ class UpdateUser {
     String? middleName,
     String? lastName,
     String? status,
-  }) =>
-      repository.update(
-        id,
-        firstName: firstName,
-        middleName: middleName,
-        lastName: lastName,
-        status: status,
-      );
+  }) => repository.update(
+    id,
+    firstName: firstName,
+    middleName: middleName,
+    lastName: lastName,
+    status: status,
+  );
 }

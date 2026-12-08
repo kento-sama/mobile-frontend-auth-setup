@@ -29,37 +29,42 @@ class _TwoFactorPageState extends ConsumerState<TwoFactorPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Verify sign in')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: Padding(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  widget.challenge.method == 'email'
-                      ? 'Enter the code sent to your email.'
-                      : 'Enter the code from your authenticator or a recovery code.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  controller: _code,
-                  autofocus: true,
-                  textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    labelText: 'Verification code',
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    widget.challenge.method == 'email'
+                        ? 'Enter the code sent to your email.'
+                        : 'Enter the code from your authenticator or a recovery code.',
+                    textAlign: TextAlign.center,
                   ),
-                  onSubmitted: (_) => _verify(),
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _busy ? null : _verify,
-                  child: const Text('Verify'),
-                ),
-              ],
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: _code,
+                    autofocus: true,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    textInputAction: TextInputAction.done,
+                    decoration: const InputDecoration(
+                      labelText: 'Verification code',
+                    ),
+                    onSubmitted: (_) => _verify(),
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: _busy ? null : _verify,
+                    child: const Text('Verify'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

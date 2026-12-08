@@ -23,19 +23,13 @@ class ManagedUserModel extends ManagedUser {
       throw const FormatException('The user API must return an integer id.');
     }
     if (firstName is! String || firstName.isEmpty) {
-      throw const FormatException(
-        'The user API must return a first_name.',
-      );
+      throw const FormatException('The user API must return a first_name.');
     }
     if (middleName != null && middleName is! String) {
-      throw const FormatException(
-        'The user API middle_name must be a string.',
-      );
+      throw const FormatException('The user API middle_name must be a string.');
     }
     if (lastName is! String || lastName.isEmpty) {
-      throw const FormatException(
-        'The user API must return a last_name.',
-      );
+      throw const FormatException('The user API must return a last_name.');
     }
     if (email is! String || email.isEmpty) {
       throw const FormatException('The user API must return an email.');

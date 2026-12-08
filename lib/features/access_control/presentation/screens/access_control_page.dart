@@ -44,6 +44,7 @@ class _AccessControlPageState extends ConsumerState<AccessControlPage> {
             (_tab == 0 && _user.can('roles.manage')) ||
                 (_tab == 1 && _user.can('permissions.manage'))
             ? FloatingActionButton(
+                tooltip: _tab == 0 ? 'Create role' : 'Create permission',
                 onPressed: () => _tab == 0 ? _editRole() : _editPermission(),
                 child: const Icon(Icons.add),
               )
@@ -243,6 +244,8 @@ class _AccessControlPageState extends ConsumerState<AccessControlPage> {
   }
 
   Future<void> _deleteRole(AccessRole role) async {
+    final confirmed = await _confirmDelete('role', role.name);
+    if (!mounted || !confirmed) return;
     try {
       await ref.read(accessControlRepositoryProvider).deleteRole(role.id);
       ref.invalidate(rolesProvider);
@@ -252,6 +255,8 @@ class _AccessControlPageState extends ConsumerState<AccessControlPage> {
   }
 
   Future<void> _deletePermission(AccessPermission permission) async {
+    final confirmed = await _confirmDelete('permission', permission.name);
+    if (!mounted || !confirmed) return;
     try {
       await ref
           .read(accessControlRepositoryProvider)
@@ -261,6 +266,26 @@ class _AccessControlPageState extends ConsumerState<AccessControlPage> {
       _showError(error);
     }
   }
+
+  Future<bool> _confirmDelete(String type, String name) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text('Delete $type?'),
+          content: Text('Delete "$name"? This cannot be undone.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Delete'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
 
   void _showError(ApiException error) {
     if (mounted) {

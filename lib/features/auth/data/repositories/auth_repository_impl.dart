@@ -1,5 +1,3 @@
-import 'dart:developer' as developer;
-
 import 'package:mobile_app/core/errors/api_exception.dart';
 import 'package:mobile_app/core/data/api_client.dart';
 import 'package:mobile_app/core/data/token_storage.dart';
@@ -48,19 +46,19 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<AuthSession?> restore() async {
     final access = await _storage.accessToken();
     final refresh = await _storage.refreshToken();
-    if (access == null || refresh == null) return null;
-    try {
-      return AuthSession(
-        accessToken: access,
-        refreshToken: refresh,
-        user: await me(),
-      );
-    } on ApiException catch (error) {
-      developer.log(
-        'Could not restore session: ${error.message}',
-        name: 'auth',
-      );
+    if (access == null ||
+        access.isEmpty ||
+        refresh == null ||
+        refresh.isEmpty) {
       await _storage.clear();
+      return null;
+    }
+    try {
+      return AuthSession(user: await me());
+    } on ApiException catch (error) {
+      if (error.statusCode == 401 || error.statusCode == 403) {
+        await _storage.clear();
+      }
       return null;
     }
   }
@@ -118,12 +116,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout() async {
     try {
       await _remote.logout();
-    } on Object catch (error) {
-      developer.log(
-        'Remote logout failed; clearing the local session.',
-        name: 'auth',
-        error: error,
-      );
+    } on Object {
+      // Local logout must succeed even when the server is unavailable.
     } finally {
       await _storage.clear();
     }
@@ -166,10 +160,6 @@ class AuthRepositoryImpl implements AuthRepository {
       refreshToken: session.refreshToken,
     );
     final user = await me();
-    return AuthSession(
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
-      user: user,
-    );
+    return AuthSession(user: user);
   }
 }

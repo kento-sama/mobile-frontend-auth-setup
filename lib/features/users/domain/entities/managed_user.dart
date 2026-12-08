@@ -17,8 +17,9 @@ class ManagedUser {
   final String status;
   final List<String> roles;
 
-  String get fullName =>
-      [firstName, middleName, lastName]
-          .where((part) => part.isNotEmpty)
-          .join(' ');
+  String get fullName => [
+    firstName,
+    middleName,
+    lastName,
+  ].where((part) => part.isNotEmpty).join(' ');
 }

@@ -8,7 +8,7 @@ import 'token_storage.dart';
 import 'api_client.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>(
-  (ref) => const TokenStorage(FlutterSecureStorage()),
+  (ref) => const SecureTokenStorage(FlutterSecureStorage()),
 );
 
 final dioProvider = Provider<Dio>((ref) {
@@ -16,6 +16,7 @@ final dioProvider = Provider<Dio>((ref) {
     BaseOptions(
       baseUrl: AppConfig.apiBaseUrl,
       connectTimeout: AppConfig.connectTimeout,
+      sendTimeout: AppConfig.sendTimeout,
       receiveTimeout: AppConfig.receiveTimeout,
       headers: const {'Accept': 'application/json'},
       contentType: Headers.jsonContentType,
@@ -24,6 +25,9 @@ final dioProvider = Provider<Dio>((ref) {
   final refreshDio = Dio(
     BaseOptions(
       baseUrl: AppConfig.apiBaseUrl,
+      connectTimeout: AppConfig.connectTimeout,
+      sendTimeout: AppConfig.sendTimeout,
+      receiveTimeout: AppConfig.receiveTimeout,
       headers: const {'Accept': 'application/json'},
       contentType: Headers.jsonContentType,
     ),

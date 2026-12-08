@@ -11,6 +11,18 @@ class ApiEndpoints {
   static const authTwoFactorConfirm = '/api/v1/auth/two-factor/confirm';
   static const authTwoFactorVerify = '/api/v1/auth/two-factor/verify';
   static const refreshTokenField = 'refresh_token';
+  static const publicAuth = {
+    authClient,
+    authSignup,
+    authLogin,
+    authRefresh,
+    authTwoFactorVerify,
+  };
+
+  static bool isPublicAuth(String path) {
+    final endpoint = Uri.tryParse(path)?.path ?? path;
+    return publicAuth.contains(endpoint);
+  }
 
   static const users = '/api/v1/users';
   static String user(int id) => '/api/v1/users/$id';

@@ -60,11 +60,7 @@ class AuthController extends AsyncNotifier<AuthSession?> {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final user = await ref.read(authRepositoryProvider).me();
-      return AuthSession(
-        accessToken: current.accessToken,
-        refreshToken: current.refreshToken,
-        user: user,
-      );
+      return AuthSession(user: user);
     });
   }
 

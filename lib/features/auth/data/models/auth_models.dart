@@ -1,5 +1,11 @@
-import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/user.dart';
+
+class AuthTokenPair {
+  const AuthTokenPair({required this.accessToken, required this.refreshToken});
+
+  final String accessToken;
+  final String refreshToken;
+}
 
 User userFromJson(
   Map<String, dynamic> json, {
@@ -18,10 +24,9 @@ User userFromJson(
   );
 }
 
-AuthSession sessionFromJson(Map<String, dynamic> json) {
-  return AuthSession(
+AuthTokenPair sessionFromJson(Map<String, dynamic> json) {
+  return AuthTokenPair(
     accessToken: json['access_token'] as String,
     refreshToken: json['refresh_token'] as String,
-    user: userFromJson(Map<String, dynamic>.from(json['user'] as Map)),
   );
 }

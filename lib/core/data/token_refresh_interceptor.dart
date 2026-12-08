@@ -25,11 +25,23 @@ class TokenRefreshInterceptor extends Interceptor {
       handler.next(options);
       return;
     }
-    final token = await _tokens.accessToken();
-    if (token != null && token.isNotEmpty) {
-      options.headers['Authorization'] = 'Bearer $token';
+    try {
+      final token = await _tokens.accessToken();
+      if (token != null && token.isNotEmpty) {
+        options.headers['Authorization'] = 'Bearer $token';
+      }
+      handler.next(options);
+    } catch (error, stackTrace) {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          error: error,
+          stackTrace: stackTrace,
+          type: DioExceptionType.unknown,
+        ),
+        true,
+      );
     }
-    handler.next(options);
   }
 
   @override
@@ -43,6 +55,15 @@ class TokenRefreshInterceptor extends Interceptor {
     }
 
     try {
+      final currentAccessToken = await _tokens.accessToken();
+      final failedAuthorization = request.headers['Authorization'];
+      if (currentAccessToken != null &&
+          currentAccessToken.isNotEmpty &&
+          failedAuthorization != 'Bearer $currentAccessToken') {
+        await _retryWithToken(request, currentAccessToken, handler);
+        return;
+      }
+
       final refreshToken = await _tokens.refreshToken();
       if (refreshToken == null || refreshToken.isEmpty) {
         await _tokens.clear();
@@ -50,19 +71,27 @@ class TokenRefreshInterceptor extends Interceptor {
         return;
       }
       final accessToken = await _refreshAccessToken(refreshToken);
-      request.extra[_retryKey] = true;
-      request.headers['Authorization'] = 'Bearer $accessToken';
-      handler.resolve(await _dio.fetch<dynamic>(request));
+      await _retryWithToken(request, accessToken, handler);
     } on DioException catch (refreshError) {
       if (refreshError.response?.statusCode == 401 ||
           refreshError.response?.statusCode == 403) {
         await _tokens.clear();
       }
-      handler.next(refreshError);
+      handler.next(err);
     } on Object catch (_) {
       await _tokens.clear();
       handler.next(err);
     }
+  }
+
+  Future<void> _retryWithToken(
+    RequestOptions request,
+    String accessToken,
+    ErrorInterceptorHandler handler,
+  ) async {
+    request.extra[_retryKey] = true;
+    request.headers['Authorization'] = 'Bearer $accessToken';
+    handler.resolve(await _dio.fetch<dynamic>(request));
   }
 
   Future<String> _refreshAccessToken(String refreshToken) {
@@ -70,8 +99,17 @@ class TokenRefreshInterceptor extends Interceptor {
     if (inProgress != null) return inProgress;
     final future = _performRefresh(refreshToken);
     _refreshInProgress = future;
-    future.whenComplete(() => _refreshInProgress = null);
+    future.then<void>(
+      (_) => _clearCompletedRefresh(future),
+      onError: (Object _, StackTrace _) => _clearCompletedRefresh(future),
+    );
     return future;
+  }
+
+  void _clearCompletedRefresh(Future<String> completed) {
+    if (identical(_refreshInProgress, completed)) {
+      _refreshInProgress = null;
+    }
   }
 
   Future<String> _performRefresh(String refreshToken) async {
@@ -98,10 +136,5 @@ class TokenRefreshInterceptor extends Interceptor {
     return accessToken;
   }
 
-  bool _isPublicEndpoint(String path) =>
-      path.endsWith(ApiEndpoints.authClient) ||
-      path.endsWith(ApiEndpoints.authSignup) ||
-      path.endsWith(ApiEndpoints.authLogin) ||
-      path.endsWith(ApiEndpoints.authRefresh) ||
-      path.endsWith(ApiEndpoints.authTwoFactorVerify);
+  bool _isPublicEndpoint(String path) => ApiEndpoints.isPublicAuth(path);
 }

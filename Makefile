@@ -3,8 +3,10 @@ KNOWN_TARGETS := help module remove-module rename-project fresh build-web run-we
 
 ifeq ($(OS),Windows_NT)
 DART ?= dart.bat
+FLUTTER ?= flutter
 else
 DART ?= dart
+FLUTTER ?= flutter
 endif
 
 ifneq ($(filter module remove-module,$(MAKECMDGOALS)),)
@@ -75,39 +77,41 @@ rename-project:
  
 fresh:
 	@echo "Refreshing build artifacts"
-	fvm use
-	fvm flutter clean
-	fvm flutter pub get --no-example
-	fvm dart run build_runner clean
-	fvm dart run build_runner build --delete-conflicting-outputs
+	$(FLUTTER) clean
+	$(FLUTTER) pub get --no-example
+	$(DART) run build_runner clean
+	$(DART) run build_runner build --delete-conflicting-outputs
 	@echo "Refresh done"
  
 build-web:
 	@echo "Running codegen and building web"
-	fvm flutter build web --release
+	$(DART) run build_runner build --delete-conflicting-outputs
+	$(FLUTTER) build web --release
 	@echo "Web build done: build/web/"
  
 run-web:
 	@echo "Ensure your .env or environment variables are set before running. Launching web-server"
-	fvm flutter pub get
-	fvm flutter build web
+	$(FLUTTER) pub get
+	$(FLUTTER) build web
 	cd build/web && python -m http.server 8080
  
 run-web-no-build:
 	@echo "Ensure your .env or environment variables are set before running. Launching web-server without building"
-	fvm flutter run -d web-server
+	$(FLUTTER) run -d web-server
  
  
 build-android-local:
 	@echo "Running codegen and building Android (local non-release)"
-	fvm flutter build apk --debug --split-per-abi
+	$(DART) run build_runner build --delete-conflicting-outputs
+	$(FLUTTER) build apk --debug --split-per-abi
 	adb install -r build/app/outputs/flutter-apk/app-x86_64-debug.apk
 	@echo "Local Android build done: build/app/outputs/flutter-apk/"
  
 build-android-release:
 	@echo "Running codegen and building Android (release)"
 	# Attempt release build; requires signing config in android/key.properties
-	fvm flutter build apk --release --split-per-abi
+	$(DART) run build_runner build --delete-conflicting-outputs
+	$(FLUTTER) build apk --release --split-per-abi
 	@echo "Release Android build done: build/app/outputs/flutter-apk/"
  	
 # maestro test test/android/login --format junit --output test/reports/android_test.xml

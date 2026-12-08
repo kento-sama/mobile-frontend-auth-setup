@@ -16,10 +16,11 @@ class User {
   final String middleName;
   final String lastName;
 
-  String get fullName =>
-      [firstName, middleName, lastName]
-          .where((part) => part.isNotEmpty)
-          .join(' ');
+  String get fullName => [
+    firstName,
+    middleName,
+    lastName,
+  ].where((part) => part.isNotEmpty).join(' ');
   final String email;
   final String status;
   final String twoFactorMethod;
